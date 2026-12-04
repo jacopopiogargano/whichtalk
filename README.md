@@ -39,9 +39,10 @@ unless you start it: profile imports call OpenAlex, Semantic Scholar or the webs
 and each request is labelled with exactly what is sent where.
 
 On whichtalk.com, each page view is counted with [GoatCounter](https://www.goatcounter.com):
-the page's path and title, the referring page and the screen size, with no cookies and nothing
-that identifies a visitor. The counter is skipped when the browser sends Do Not Track or Global
-Privacy Control, and copies of WhichTalk hosted anywhere else never run it.
+the page's path and title, the referring page and the screen size, plus the browser, system and
+country that GoatCounter works out on its side. There are no cookies and nothing that identifies a
+visitor, and the counts are deleted after a year. The counter is skipped when the browser sends
+Do Not Track or Global Privacy Control, and copies of WhichTalk hosted anywhere else never run it.
 
 ## Run it
 
