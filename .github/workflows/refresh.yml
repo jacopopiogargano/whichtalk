@@ -1,0 +1,82 @@
+name: Refresh schedule
+
+# NeurIPS keeps moving sessions, rooms and poster boards until the last day. Every six hours from
+# 4 to 13 December 2026, read the program again from neurips.cc, rebuild, and publish only when
+# something besides the build time changed. Pushes made with GITHUB_TOKEN start no other workflow,
+# so this one runs the unit tests itself and asks GitHub Pages for a build.
+
+on:
+  schedule:
+    - cron: '17 */6 4-13 12 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: refresh-schedule
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh NeurIPS 2026
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Stop after the conference
+        id: window
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%Y%m%d)" -gt 20261213 ]; then
+            echo "open=false" >> "$GITHUB_OUTPUT"
+            echo "NeurIPS 2026 is over: nothing to refresh."
+          else
+            echo "open=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.open == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.window.outputs.open == 'true'
+        with:
+          python-version: '3.x'
+
+      - name: Read the program from neurips.cc and rebuild
+        if: steps.window.outputs.open == 'true'
+        run: python3 -I whichtalk build neurips-2026
+
+      - name: Anything new?
+        id: diff
+        if: steps.window.outputs.open == 'true'
+        run: python3 -I .github/scripts/schedule_changed.py
+
+      - name: Unit tests
+        if: steps.diff.outputs.changed == 'true'
+        run: python3 -I -m unittest discover tests
+
+      - name: Commit and push
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          SUMMARY: ${{ steps.diff.outputs.summary }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add conferences/neurips-2026/cache docs
+          git commit -q -m "Schedule: refresh NeurIPS 2026 from neurips.cc" -m "$SUMMARY."
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          echo "Published: $SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Ask GitHub Pages to publish
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+
+      - name: Nothing to publish
+        if: steps.diff.outputs.changed == 'false'
+        env:
+          SUMMARY: ${{ steps.diff.outputs.summary }}
+        run: |
+          echo "$SUMMARY, nothing published." >> "$GITHUB_STEP_SUMMARY"
