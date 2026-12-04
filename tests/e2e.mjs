@@ -25,7 +25,7 @@ const KEYNOTE = { id: 178413, title: 'Scaling Experience in the Wild: Building t
 const WIML = { id: 137772, title: 'WiML' } // affinity event 08:00–17:00, overlaps the keynote
 const SESSION = { id: 137645, title: 'Sydney Poster Session 1' }
 const POSTER = { id: 155228, title: '3D Fresnel Volumizing for Efficient Implicit Velocity Field Reconstruction', openreview: '7JwhEn9uk1' } // abstract, OpenReview, poster image, slides
-const POSTER_NO_IMAGE = { id: 156149, openreview: '00MXC2OlRy' } // abstract and OpenReview, no poster image
+const POSTER_NO_IMAGE = { id: 150694, openreview: 'gD2JAPGJBq' } // abstract and OpenReview, no poster image
 
 // ---------- options ----------
 const argv = process.argv.slice(2)
@@ -667,8 +667,8 @@ Object.assign(scenarios, {
     eq(await pressedSite(p), 'Sydney', 'Sydney guessed')
     await p.click({ text: 'Paris', within: '.site-choice' })
     await p.waitFor(() => !document.querySelector('.site-choice'), [], { message: 'site choice to close' })
-    // Paris starts a day later: at NOW (Monday evening there) Today counts down to Wednesday
-    const paris = 'Wednesday, December 9 to Sunday, December 13, Paris'
+    // Paris opens later (registration on Tuesday): at NOW (Monday evening there) Today counts down to it
+    const paris = 'Tuesday, December 8 to Sunday, December 13, Paris'
     await waitText(p, paris)
     eq((await hashParams(p)).s, 'PAR', 'site in the hash')
     await p.goto(app())
