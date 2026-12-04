@@ -51,7 +51,9 @@ function draftPlanForDay (day, options) {
   for (const e of allPicks()) {
     if (!e.start || dayOf(e.start) !== day || data.starred.has(e.id) || !inTracks(e) || isOver(e)) continue
     const session = isNested(e) ? eventsById.get(e.parentId) : null
-    if (session && isGroupEvent(session)) {
+    // Posters share their session's hours, so they are visited in a window of it; items with a slot
+    // of their own inside a session (the orals of an oral session) are planned one by one.
+    if (session && isGroupEvent(session) && e.start === session.start && e.end === session.end) {
       if (!postersBySession.has(session.id)) postersBySession.set(session.id, [])
       postersBySession.get(session.id).push(e)
       continue
